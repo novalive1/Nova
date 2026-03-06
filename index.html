@@ -1,0 +1,189 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { 
+  ChevronRight, 
+  Target, 
+  Activity, 
+  Mail, 
+  Layers, 
+  User, 
+  ArrowRight,
+  CheckCircle2
+} from 'lucide-react';
+
+const LINKS = {
+  dailyNewsletter: "https://your-newsletter-link.com",
+  coachingCall: "https://calendly.com/your-name",
+  lifeProgram: "https://your-course-platform.com/program",
+  contact: "mailto:hello@novalive.com"
+};
+
+const NovaLogo = ({ className = "w-8 h-8" }) => (
+  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="44" stroke="#10b981" strokeWidth="5.5" />
+    <path d="M68 18 C 65 28 60 32 50 35 C 60 37 65 42 68 52 C 71 42 76 37 86 35 C 76 32 71 28 68 18 Z" fill="currentColor" />
+    <path d="M52 38 C 38 50 25 65 15 80 C 35 60 52 45 58 40 Z" fill="currentColor" />
+    <path d="M60 42 C 45 55 30 70 20 85 C 40 65 58 50 65 45 Z" fill="currentColor" />
+  </svg>
+);
+
+const Reveal = ({ children, delay = 0, className = "" }) => {
+  const ref = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setIsVisible(true); observer.unobserve(entry.target); }
+    }, { threshold: 0.1 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} style={{ transitionDelay: `${delay}ms` }} className={`transition-all duration-1000 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'} ${className}`}>
+      {children}
+    </div>
+  );
+};
+
+const StarfieldCanvas = () => {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    window.addEventListener('resize', resize);
+    resize();
+    for (let i = 0; i < 100; i++) {
+      particles.push({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height, radius: Math.random() * 1.2,
+        vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.2, alpha: Math.random() * 0.5,
+      });
+    }
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(34, 211, 238, ${p.alpha})`; ctx.fill();
+      });
+      requestAnimationFrame(animate);
+    };
+    animate();
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+  return <canvas ref={canvasRef} className="absolute inset-0 z-0 pointer-events-none opacity-40" />;
+};
+
+export default function App() {
+  const openLink = (url) => window.open(url, '_blank', 'noopener,noreferrer');
+  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+
+  return (
+    <div className="min-h-screen text-white bg-black selection:bg-cyan-500/30 selection:text-cyan-200 font-sans antialiased overflow-x-hidden">
+      <section className="relative flex flex-col items-center justify-center min-h-screen px-4 py-24 border-b border-zinc-900">
+        <StarfieldCanvas />
+        <nav className="absolute top-0 w-full p-6 flex justify-between items-center z-20 max-w-6xl">
+          <div className="text-2xl font-bold tracking-tighter uppercase flex items-center gap-3 cursor-pointer">
+            <NovaLogo className="w-8 h-8 text-white" />
+            NOVA<span className="text-zinc-500 font-light">LIVE</span>
+          </div>
+          <div className="hidden md:flex gap-8 text-sm font-medium tracking-wide text-zinc-400 uppercase">
+            <button onClick={() => scrollTo('philosophy')} className="hover:text-cyan-400">Philosophy</button>
+            <button onClick={() => scrollTo('programs')} className="hover:text-cyan-400">Programs</button>
+            <button onClick={() => openLink(LINKS.contact)} className="hover:text-cyan-400">Contact</button>
+          </div>
+        </nav>
+
+        <div className="relative z-10 flex flex-col items-center max-w-5xl text-center">
+          <Reveal delay={100}>
+            <div className="inline-flex items-center gap-2 px-3 py-1 mb-8 text-xs font-semibold tracking-widest uppercase border rounded-full text-cyan-400 border-cyan-400/30 bg-cyan-400/10 backdrop-blur-sm">
+              <Activity className="w-3 h-3" /> The Nova Standard
+            </div>
+          </Reveal>
+          <Reveal delay={200}>
+            <h1 className="text-5xl md:text-7xl lg:text-[5rem] font-bold tracking-tighter leading-[1.05] mb-8 text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-200 to-zinc-500">
+              Become The Man Most <br className="hidden md:block" /> People Will Never Be
+            </h1>
+          </Reveal>
+          <Reveal delay={300}>
+            <p className="max-w-2xl mb-12 text-lg md:text-xl text-zinc-400 font-light leading-relaxed">
+              Nova Live is a modern system built to help men develop elite discipline, powerful mindset, strong health, and a clear direction in life.
+            </p>
+          </Reveal>
+          <Reveal delay={400} className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
+            <button onClick={() => openLink(LINKS.dailyNewsletter)} className="w-full sm:w-auto px-8 py-4 bg-cyan-400 text-black font-bold rounded-full flex items-center justify-center gap-2 hover:bg-cyan-300 transition-all shadow-[0_0_20px_rgba(34,211,238,0.3)]">
+              Join Nova Live Daily <ChevronRight className="w-5 h-5" />
+            </button>
+            <button onClick={() => openLink(LINKS.coachingCall)} className="w-full sm:w-auto px-8 py-4 border border-zinc-700 hover:bg-zinc-800 rounded-full font-bold transition-all">
+              Book a Coaching Call
+            </button>
+          </Reveal>
+        </div>
+      </section>
+
+      <section id="philosophy" className="py-32 px-4 bg-zinc-950/50 border-b border-zinc-900">
+        <div className="max-w-4xl mx-auto flex flex-col md:flex-row gap-16">
+          <div className="w-full md:w-1/3">
+            <h2 className="text-3xl font-bold tracking-tight mb-4">A New Standard For Modern Men</h2>
+            <div className="w-12 h-1 bg-cyan-400" />
+          </div>
+          <div className="w-full md:w-2/3">
+            <p className="text-xl text-zinc-300 mb-8 leading-relaxed">Most people drift through life without direction. Nova Live exists for the men who refuse to live average.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-zinc-200 font-medium">
+              {["Elite mindset development", "Overcome addiction and Depression", "Health and fitness optimization", "Personal growth and success strategy"].map((item, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <Target className="w-5 h-5 text-cyan-400" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="programs" className="py-32 px-4 max-w-6xl mx-auto">
+        <h2 className="text-4xl font-bold text-center mb-16">Core Programs</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="p-8 bg-zinc-900 border border-zinc-800 rounded-2xl hover:border-cyan-500/50 transition-all group">
+            <Mail className="w-12 h-12 text-cyan-400 mb-6" />
+            <h3 className="text-2xl font-bold mb-4">Nova Live Daily</h3>
+            <p className="text-zinc-400 mb-8 font-light">Daily insights to sharpen your mindset and keep you focused on excellence.</p>
+            <button onClick={() => openLink(LINKS.dailyNewsletter)} className="text-cyan-400 font-bold flex items-center gap-2">Join Now <ArrowRight className="w-5 h-5" /></button>
+          </div>
+          <div className="p-8 bg-zinc-900 border border-cyan-500/30 rounded-2xl scale-105 shadow-xl">
+            <Layers className="w-12 h-12 text-cyan-400 mb-6" />
+            <h3 className="text-2xl font-bold mb-4">Life Program</h3>
+            <ul className="space-y-3 mb-8 text-sm text-zinc-300">
+              <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-cyan-400" /> Building discipline</li>
+              <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-cyan-400" /> Mastering habits</li>
+              <li className="flex gap-2"><CheckCircle2 className="w-4 h-4 text-cyan-400" /> Optimizing health</li>
+            </ul>
+            <button onClick={() => openLink(LINKS.lifeProgram)} className="w-full py-4 bg-cyan-400 text-black font-bold rounded-xl hover:bg-cyan-300">Explore Program</button>
+          </div>
+          <div className="p-8 bg-zinc-900 border border-zinc-800 rounded-2xl hover:border-cyan-500/50 transition-all group">
+            <User className="w-12 h-12 text-cyan-400 mb-6" />
+            <h3 className="text-2xl font-bold mb-4">1-on-1 Mentorship</h3>
+            <p className="text-zinc-400 mb-8 font-light">Direct accountability and customized strategy for high-performers.</p>
+            <button onClick={() => openLink(LINKS.coachingCall)} className="text-cyan-400 font-bold flex items-center gap-2">Book Call <ArrowRight className="w-5 h-5" /></button>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-zinc-900 bg-black pt-16 pb-8 px-4">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start gap-8 text-zinc-500">
+          <div className="text-2xl font-bold flex items-center gap-3 text-white">
+            <NovaLogo className="w-7 h-7" /> NOVA<span className="text-zinc-500 font-light">LIVE</span>
+          </div>
+          <div className="flex flex-wrap gap-8 text-sm uppercase">
+            <button onClick={() => openLink(LINKS.dailyNewsletter)} className="hover:text-cyan-400">Daily Edge</button>
+            <button onClick={() => openLink(LINKS.lifeProgram)} className="hover:text-cyan-400">Program</button>
+            <button onClick={() => openLink(LINKS.coachingCall)} className="hover:text-cyan-400">Mentorship</button>
+          </div>
+        </div>
+        <div className="max-w-6xl mx-auto mt-12 pt-8 border-t border-zinc-900 text-xs text-zinc-700">© 2026 Nova Live. All rights reserved.</div>
+      </footer>
+    </div>
+  );
+}
